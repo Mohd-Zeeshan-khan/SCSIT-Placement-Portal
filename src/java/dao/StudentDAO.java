@@ -123,4 +123,36 @@ public class StudentDAO {
         return false;
     }
 }
+   public static String getResumeByEmail(String email) {
+
+    String resume = null;
+
+    try {
+
+        Connection con = DBConnection.getConnection();
+
+        String query =
+                "SELECT resume FROM students WHERE email=?";
+
+        PreparedStatement ps =
+                con.prepareStatement(query);
+
+        ps.setString(1, email);
+
+        ResultSet rs = ps.executeQuery();
+
+        if (rs.next()) {
+
+            resume = rs.getString("resume");
+
+        }
+
+    } catch (Exception e) {
+
+        e.printStackTrace();
+
+    }
+
+    return resume;
+}
 }

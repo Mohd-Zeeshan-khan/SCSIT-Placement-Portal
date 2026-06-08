@@ -53,9 +53,17 @@ Student student = StudentDAO.getStudentByEmail(user);
 </form>
 
 <br>
+<h3>Your Resume</h3>
+
+<a href="../resume_download.jsp" target="_blank">
+    View Resume
+</a>
+
+<br><br>
 
 <a href="dashboard.jsp">Dashboard</a>
 <a href="../LogoutServlet">Logout</a>
+
 
 </body>
 </html>
