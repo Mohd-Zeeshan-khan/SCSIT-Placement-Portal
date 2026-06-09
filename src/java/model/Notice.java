@@ -5,6 +5,7 @@ public class Notice {
     private int id;
     private String title;
     private String description;
+    private String googleFormLink;
 
     public int getId() {
         return id;
@@ -29,4 +30,12 @@ public class Notice {
     public void setDescription(String description) {
         this.description = description;
     }
+    
+    public String getGoogleFormLink() {
+    return googleFormLink;
+}
+    
+    public void setGoogleFormLink(String googleFormLink) {
+    this.googleFormLink = googleFormLink;
+}
 }

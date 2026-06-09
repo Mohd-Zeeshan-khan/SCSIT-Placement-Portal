@@ -61,6 +61,52 @@ Student student = StudentDAO.getStudentByEmail(user);
 
 <br><br>
 
+<hr>
+
+<h3>Update Profile</h3>
+
+<form action="../UpdateProfileServlet" method="post">
+
+    Name:
+    <input type="text" name="name"
+           value="<%= student.getName() %>">
+
+    <br><br>
+    Course:
+    <input type="text" name="course"
+           value="<%= student.getCourse() %>">
+
+    <br><br>
+
+    Phone:
+    <input type="text" name="phone"
+           value="<%= student.getPhone() %>">
+
+    <br><br>
+
+    Skills:
+    <input type="text" name="skills"
+           value="<%= student.getSkills() %>">
+
+    <br><br>
+
+    LinkedIn:
+    <input type="text" name="linkedin"
+           value="<%= student.getLinkedin() %>">
+
+    <br><br>
+
+    GitHub:
+    <input type="text" name="github"
+           value="<%= student.getGithub() %>">
+
+    <br><br>
+
+    <input type="submit"
+           value="Update Profile">
+
+</form>
+
 <a href="dashboard.jsp">Dashboard</a>
 <a href="../LogoutServlet">Logout</a>
 

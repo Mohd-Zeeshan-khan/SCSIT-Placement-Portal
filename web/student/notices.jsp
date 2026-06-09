@@ -39,6 +39,24 @@ for(Notice notice : notices){
 <hr>
 
 <%
+if(notice.getGoogleFormLink() != null
+   && !notice.getGoogleFormLink().trim().isEmpty()){
+%>
+
+<br>
+
+<a href="<%= notice.getGoogleFormLink() %>"
+   target="_blank">
+
+   Apply Here
+
+</a>
+
+<%
+}
+%>
+
+<%
 }
 %>
 

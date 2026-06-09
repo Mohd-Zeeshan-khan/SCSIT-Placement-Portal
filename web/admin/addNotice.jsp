@@ -14,6 +14,11 @@
 
     Description:
     <textarea name="description"></textarea><br><br>
+    
+    Google Form Link:
+    <input type="text"
+       name="googleFormLink">
+       <br><br>
 
     <input type="submit" value="Publish Notice">
 

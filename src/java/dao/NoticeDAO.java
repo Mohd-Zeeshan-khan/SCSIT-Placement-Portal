@@ -17,15 +17,15 @@ public class NoticeDAO {
         try {
 
             Connection con = DBConnection.getConnection();
-
             String query =
-                "INSERT INTO notices(title,description) VALUES(?,?)";
+                 "INSERT INTO notices(title, description, google_form_link) VALUES(?, ?, ?)";
 
             PreparedStatement ps =
                 con.prepareStatement(query);
 
-            ps.setString(1, notice.getTitle());
-            ps.setString(2, notice.getDescription());
+           ps.setString(1, notice.getTitle());
+           ps.setString(2, notice.getDescription());
+           ps.setString(3, notice.getGoogleFormLink());
 
             int row = ps.executeUpdate();
 
@@ -63,6 +63,8 @@ public class NoticeDAO {
             notice.setTitle(rs.getString("title"));
             notice.setDescription(
                 rs.getString("description"));
+            notice.setGoogleFormLink(
+                rs.getString("google_form_link"));
 
             list.add(notice);
         }

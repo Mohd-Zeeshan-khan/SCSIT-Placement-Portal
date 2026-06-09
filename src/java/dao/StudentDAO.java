@@ -155,4 +155,48 @@ public class StudentDAO {
 
     return resume;
 }
+   public static boolean updateProfile(
+        String email,
+        String name,
+        String course,
+        String phone,
+        String skills,
+        String linkedin,
+        String github) {
+
+    try {
+
+        Connection con = DBConnection.getConnection();
+
+        String query =
+                "UPDATE students SET "
+                + "name=?, "
+                + "course=?, "
+                + "phone=?, "
+                + "skills=?, "
+                + "linkedin=?, "
+                + "github=? "
+                + "WHERE email=?";
+
+        PreparedStatement ps =
+                con.prepareStatement(query);
+
+        ps.setString(1, name);
+        ps.setString(2, course);
+        ps.setString(3, phone);
+        ps.setString(4, skills);
+        ps.setString(5, linkedin);
+        ps.setString(6, github);
+        ps.setString(7, email);
+
+        int row = ps.executeUpdate();
+
+        return row > 0;
+
+    } catch (Exception e) {
+
+        e.printStackTrace();
+        return false;
+    }
+}
 }

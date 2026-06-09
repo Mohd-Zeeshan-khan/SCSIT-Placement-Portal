@@ -19,11 +19,13 @@ public class AddNoticeServlet extends HttpServlet {
 
         String title = request.getParameter("title");
         String description = request.getParameter("description");
+        String googleFormLink = request.getParameter("googleFormLink");
 
         Notice notice = new Notice();
 
         notice.setTitle(title);
         notice.setDescription(description);
+        notice.setGoogleFormLink(googleFormLink);
 
         boolean status = NoticeDAO.addNotice(notice);
 
