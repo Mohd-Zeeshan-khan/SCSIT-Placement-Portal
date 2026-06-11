@@ -79,6 +79,7 @@ response.sendRedirect("../login.jsp");
         <a href="profile.jsp">Profile</a>
         <a href="#">Jobs</a>
         <a href="notices.jsp">Notices</a>
+        <a href="jobs.jsp">Search Jobs</a>
         <a href="../LogoutServlet">Logout</a>
     </div>
 
