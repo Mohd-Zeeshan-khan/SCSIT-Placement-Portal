@@ -1,0 +1,165 @@
+<%@ page contentType="text/html;charset=UTF-8" %>
+<%@ page import="java.util.regex.Pattern" %>
+<%@ page import="java.util.regex.Matcher" %>
+<%
+    String analysis = (String) request.getAttribute("analysis");
+
+    int wordCount = 0;
+    String formattedAnalysis = null;
+
+    if (analysis != null && !analysis.trim().isEmpty()) {
+        String trimmed = analysis.trim();
+        wordCount = trimmed.split("\\s+").length;
+
+        // Some Gemini responses come back with numbered items run together with
+        // no real newline between them (e.g. "...Spring Security. 2. Learn Git...").
+        // If we detect this pattern, insert line breaks before each "N. " marker
+        // (but not before the first one) so the line-based parser below can split
+        // them into separate bullets.
+        if (!trimmed.contains("\n") || trimmed.split("\\r?\\n").length < 3) {
+            trimmed = trimmed.replaceAll("(?<=[.\\)])\\s+(?=\\d+[\\.\\)]\\s)", "\n");
+        }
+
+        // Turn common heading-style lines (e.g. "Strengths:", "**Improvements**",
+        // "RESUME IMPROVEMENTS") into styled section headers, and numbered/bulleted
+        // list items (e.g. "1. Master the Spring Framework: ...", "- Add a link")
+        // into individual bullet cards. Pure formatting of the real text — no
+        // invented content.
+        String[] lines = trimmed.split("\\r?\\n");
+        StringBuilder html = new StringBuilder();
+
+        // ALL-CAPS or Title-Case short line with no trailing punctuation = section heading
+        Pattern headingPattern = Pattern.compile("^[A-Z][A-Z0-9 &/]{3,50}$");
+
+        // "1. text", "1) text", "- text", "* text", "• text"
+        Pattern numberedBulletPattern = Pattern.compile("^\\s*(\\d+[\\.\\)]|[-*\\u2022])\\s+(.+)$");
+
+        boolean inParagraph = false;
+
+        for (String rawLine : lines) {
+            String line = rawLine.trim();
+            if (line.isEmpty()) {
+                if (inParagraph) { html.append("</p>"); inParagraph = false; }
+                continue;
+            }
+
+            String escapedFull = line
+                    .replace("&", "&amp;")
+                    .replace("<", "&lt;")
+                    .replace(">", "&gt;");
+
+            Matcher numberedMatch = numberedBulletPattern.matcher(line);
+            boolean isHeading = headingPattern.matcher(line.replaceAll("[\\*#:]+$", "").trim()).matches()
+                    && line.split("\\s+").length <= 6;
+
+            if (isHeading) {
+                if (inParagraph) { html.append("</p>"); inParagraph = false; }
+                String headingText = escapedFull.replaceAll("[\\*#:]+$", "").trim();
+                html.append("<h4 class=\"resume-section-heading\"><i class=\"fa-solid fa-angle-right\"></i> ")
+                    .append(headingText).append("</h4>");
+            } else if (numberedMatch.matches()) {
+                if (inParagraph) { html.append("</p>"); inParagraph = false; }
+                String bulletText = numberedMatch.group(2)
+                        .replace("&", "&amp;")
+                        .replace("<", "&lt;")
+                        .replace(">", "&gt;");
+                // bold the lead-in phrase before a colon, if present (e.g. "Master the Spring Framework:")
+                int colonIdx = bulletText.indexOf(':');
+                if (colonIdx > 0 && colonIdx < 60) {
+                    bulletText = "<strong>" + bulletText.substring(0, colonIdx) + ":</strong>" + bulletText.substring(colonIdx + 1);
+                }
+                html.append("<div class=\"resume-bullet\"><i class=\"fa-solid fa-circle-check\"></i><span>")
+                    .append(bulletText).append("</span></div>");
+            } else {
+                if (!inParagraph) { html.append("<p>"); inParagraph = true; }
+                else { html.append(" "); }
+                html.append(escapedFull);
+            }
+        }
+        if (inParagraph) html.append("</p>");
+        formattedAnalysis = html.toString();
+    }
+%>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="<%=request.getContextPath()%>/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Resume Analysis | SCSIT Placement Portal</title>
+</head>
+<body>
+
+<jsp:include page="/includes/header.jsp" />
+
+<div class="section-title fade-up">
+    <h2>AI Resume Analysis</h2>
+    <p>An instant AI-powered review of your resume</p>
+</div>
+
+<%
+    if (formattedAnalysis != null) {
+%>
+
+<div class="resume-report-wrapper fade-up">
+
+    <!-- ================= GRADIENT HEADER BAND ================= -->
+    <div class="resume-report-banner">
+        <div class="resume-report-banner-icon">
+            <i class="fa-solid fa-file-circle-check"></i>
+        </div>
+        <div>
+            <h3>Your Analysis Report</h3>
+            <p>Generated by AI based on your uploaded resume</p>
+        </div>
+    </div>
+
+    <!-- ================= STAT STRIP (real numbers from the text) ================= -->
+    <div class="resume-stat-strip">
+        <div class="resume-stat">
+            <i class="fa-solid fa-file-word"></i>
+            <div>
+                <h5><%= wordCount %></h5>
+                <p>Words Analyzed</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= REPORT BODY ================= -->
+    <div class="resume-report-body">
+        <%= formattedAnalysis %>
+    </div>
+
+    <!-- ================= ACTIONS ================= -->
+    <div class="resume-report-actions">
+        <a href="<%=request.getContextPath()%>/DownloadReportServlet" class="btn-custom">
+            <i class="fa-solid fa-download"></i> Download PDF Report
+        </a>
+        <a href="<%=request.getContextPath()%>/student/dashboard.jsp" class="btn-cancel">
+            <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+
+</div>
+
+<%
+    } else {
+%>
+
+<div class="empty-state fade-up">
+    <i class="fa-solid fa-file-circle-question"></i>
+    <p>No resume analysis available yet.</p>
+    <a href="<%=request.getContextPath()%>/student/profile.jsp" class="btn-custom mt-20" style="display:inline-flex;align-items:center;gap:8px;">
+        <i class="fa-solid fa-upload"></i> Upload Your Resume
+    </a>
+</div>
+
+<%
+    }
+%>
+
+<jsp:include page="/includes/footer.jsp" />
+
+</body>
+</html>

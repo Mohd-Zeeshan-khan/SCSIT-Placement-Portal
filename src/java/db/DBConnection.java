@@ -15,8 +15,8 @@ public class DBConnection {
 
             con = DriverManager.getConnection(
                 "jdbc:mysql://localhost:3306/placement_portal",
-                "root",
-                "root"
+                "\"YOUR_DB_USERNAME\"",
+                "\"YOUR_DB_PASSWORD\""
             );
 
             System.out.println("Database Connected");

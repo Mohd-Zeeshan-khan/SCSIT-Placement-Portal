@@ -19,7 +19,7 @@ public class JobService {
     
     // TODO: Move API_KEY to configuration before deployment
     private static final String API_KEY =
-            "YOUR_RAPIDAPI_KEY";
+            "a95c33f79amsh8a88d231dd01485p11b038jsnc83033296a81";
 
     private static final String API_HOST =
             "jsearch.p.rapidapi.com";

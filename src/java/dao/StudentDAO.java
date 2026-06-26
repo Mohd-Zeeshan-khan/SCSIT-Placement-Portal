@@ -199,4 +199,314 @@ public class StudentDAO {
         return false;
     }
 }
+   public boolean emailExists(String email) {
+
+    boolean exists = false;
+
+    try {
+
+        Connection con = DBConnection.getConnection();
+
+        String sql =
+                "SELECT * FROM students WHERE email=?";
+
+        PreparedStatement ps =
+                con.prepareStatement(sql);
+
+        ps.setString(1, email);
+
+        ResultSet rs = ps.executeQuery();
+
+        exists = rs.next();
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+
+    return exists;
+}
+   
+  public boolean saveOTP(String email,
+                       String otp,
+                       int minutes) {
+
+    boolean status = false;
+
+    try {
+
+        Connection con =
+                DBConnection.getConnection();
+
+        String sql =
+            "UPDATE students "
+          + "SET otp=?, "
+          + "otp_expiry = DATE_ADD(NOW(), "
+          + "INTERVAL ? MINUTE) "
+          + "WHERE email=?";
+
+        PreparedStatement ps =
+                con.prepareStatement(sql);
+
+        ps.setString(1, otp);
+        ps.setInt(2, minutes);
+        ps.setString(3, email);
+
+        status =
+                ps.executeUpdate() > 0;
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+
+    return status;
+}
+   
+  public boolean verifyOTP(String email,
+                         String otp) {
+
+    boolean valid = false;
+
+    try {
+
+        Connection con =
+                DBConnection.getConnection();
+
+        String sql =
+            "SELECT * FROM students "
+          + "WHERE email=? "
+          + "AND otp=? "
+          + "AND otp_expiry > NOW()";
+
+        PreparedStatement ps =
+                con.prepareStatement(sql);
+
+        ps.setString(1, email);
+        ps.setString(2, otp);
+
+        ResultSet rs =
+                ps.executeQuery();
+
+        valid = rs.next();
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+
+    return valid;
+}
+  
+  public void clearOTP(String email) {
+
+    try {
+
+        Connection con =
+                DBConnection.getConnection();
+
+        String sql =
+            "UPDATE students "
+          + "SET otp=NULL, "
+          + "otp_expiry=NULL "
+          + "WHERE email=?";
+
+        PreparedStatement ps =
+                con.prepareStatement(sql);
+
+        ps.setString(1, email);
+
+        ps.executeUpdate();
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+}
+  
+  public boolean updatePassword(String email,
+                              String password) {
+
+    boolean status = false;
+
+    try {
+
+        Connection con =
+                DBConnection.getConnection();
+
+        String sql =
+            "UPDATE students "
+          + "SET password=? "
+          + "WHERE email=?";
+
+        PreparedStatement ps =
+                con.prepareStatement(sql);
+
+        ps.setString(1, password);
+        ps.setString(2, email);
+
+        status = ps.executeUpdate() > 0;
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+
+    return status;
+}
+  public static boolean saveResumeAnalysis(
+        String email,
+        String score,
+        String analysis) {
+
+    try {
+
+        Connection con =
+                DBConnection.getConnection();
+
+        String query =
+                "INSERT INTO resume_analysis(email, ats_score, analysis) VALUES(?,?,?)";
+
+        PreparedStatement ps =
+                con.prepareStatement(query);
+
+        ps.setString(1, email);
+        ps.setString(2, score);
+        ps.setString(3, analysis);
+
+        int i = ps.executeUpdate();
+
+        return i > 0;
+
+    } catch(Exception e) {
+
+        e.printStackTrace();
+    }
+
+    return false;
+}
+  public static String getAnalysisByEmail(String email){
+
+    String analysis = "";
+
+    try{
+
+        Connection con =
+                DBConnection.getConnection();
+
+        String query =
+                "SELECT analysis "
+                + "FROM resume_analysis "
+                + "WHERE email=? "
+                + "ORDER BY id DESC "
+                + "LIMIT 1";
+
+        PreparedStatement ps =
+                con.prepareStatement(query);
+
+        ps.setString(1,email);
+
+        ResultSet rs =
+                ps.executeQuery();
+
+        if(rs.next()){
+
+            analysis =
+                    rs.getString("analysis");
+        }
+
+    }catch(Exception e){
+
+        e.printStackTrace();
+    }
+
+    return analysis;
+}
+  public static int getTotalStudents(){
+
+    int count = 0;
+
+    try{
+
+        Connection con =
+                DBConnection.getConnection();
+
+        String query =
+                "SELECT COUNT(*) FROM students";
+
+        PreparedStatement ps =
+                con.prepareStatement(query);
+
+        ResultSet rs =
+                ps.executeQuery();
+
+        if(rs.next()){
+
+            count = rs.getInt(1);
+        }
+
+    }catch(Exception e){
+
+        e.printStackTrace();
+    }
+
+    return count;
+}
+  public static int getTotalResumes(){
+
+    int count = 0;
+
+    try{
+
+        Connection con =
+                DBConnection.getConnection();
+
+        String query =
+                "SELECT COUNT(*) FROM students "
+                + "WHERE resume IS NOT NULL";
+
+        PreparedStatement ps =
+                con.prepareStatement(query);
+
+        ResultSet rs =
+                ps.executeQuery();
+
+        if(rs.next()){
+
+            count = rs.getInt(1);
+        }
+
+    }catch(Exception e){
+
+        e.printStackTrace();
+    }
+
+    return count;
+}
+  public static int getTotalAnalyses(){
+
+    int count = 0;
+
+    try{
+
+        Connection con =
+                DBConnection.getConnection();
+
+        String query =
+                "SELECT COUNT(*) "
+                + "FROM resume_analysis";
+
+        PreparedStatement ps =
+                con.prepareStatement(query);
+
+        ResultSet rs =
+                ps.executeQuery();
+
+        if(rs.next()){
+
+            count = rs.getInt(1);
+        }
+
+    }catch(Exception e){
+
+        e.printStackTrace();
+    }
+
+    return count;
+}
 }

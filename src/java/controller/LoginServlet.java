@@ -10,30 +10,28 @@ import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
 @WebServlet("/LoginServlet")
-
 public class LoginServlet extends HttpServlet {
 
     protected void doPost(HttpServletRequest request,
             HttpServletResponse response)
             throws ServletException, IOException {
 
-        String email = request.getParameter("email");
+        String email    = request.getParameter("email");
         String password = request.getParameter("password");
 
         boolean status = LoginDAO.checkLogin(email, password);
 
-        if(status) {
-
+        if (status) {
             HttpSession session = request.getSession();
-
+            String studentName  = LoginDAO.getStudentName(email);
             session.setAttribute("user", email);
-
-            response.sendRedirect("student/dashboard.jsp");
-
+            session.setAttribute("studentName", studentName);
+            response.sendRedirect(
+                request.getContextPath() + "/DashboardServlet");
         } else {
-
-            response.getWriter().println("Invalid Email or Password");
-
+            request.setAttribute("error", "Invalid email or password. Please try again.");
+            request.getRequestDispatcher("/login.jsp")
+                   .forward(request, response);
         }
     }
 }

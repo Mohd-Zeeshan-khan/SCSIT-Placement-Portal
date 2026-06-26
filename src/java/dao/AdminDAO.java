@@ -36,4 +36,97 @@ public class AdminDAO {
 
         return status;
     }
+    public static int getTotalStudents() {
+    int count = 0;
+
+    try {
+        Connection con = DBConnection.getConnection();
+
+        String query =
+                "SELECT COUNT(*) FROM students";
+
+        PreparedStatement ps =
+                con.prepareStatement(query);
+
+        ResultSet rs =
+                ps.executeQuery();
+
+        if(rs.next()) {
+            count = rs.getInt(1);
+        }
+
+    } catch(Exception e) {
+        e.printStackTrace();
+    }
+
+    return count;
+}
+    public static int getTotalResumeAnalysis() {
+
+    int count = 0;
+
+    try {
+
+        Connection con =
+                DBConnection.getConnection();
+
+        String query =
+                "SELECT COUNT(*) FROM resume_analysis";
+
+        PreparedStatement ps =
+                con.prepareStatement(query);
+
+        ResultSet rs =
+                ps.executeQuery();
+
+        if(rs.next()) {
+
+            count = rs.getInt(1);
+
+        }
+
+    } catch(Exception e) {
+
+        e.printStackTrace();
+
+    }
+
+    return count;
+}
+    public static int getTotalNotices() {
+
+    int count = 0;
+
+    try {
+
+        Connection con =
+                DBConnection.getConnection();
+
+        String query =
+                "SELECT COUNT(*) FROM notices";
+
+        PreparedStatement ps =
+                con.prepareStatement(query);
+
+        ResultSet rs =
+                ps.executeQuery();
+
+        if(rs.next()) {
+
+            count = rs.getInt(1);
+
+        }
+
+    } catch(Exception e) {
+
+        e.printStackTrace();
+
+    }
+
+    return count;
+}
+
+    public static double getAverageATSScore() {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
 }

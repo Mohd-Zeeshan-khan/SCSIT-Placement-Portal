@@ -2,7 +2,6 @@ package controller;
 
 import dao.NoticeDAO;
 import model.Notice;
-
 import java.io.IOException;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -17,22 +16,24 @@ public class AddNoticeServlet extends HttpServlet {
                           HttpServletResponse response)
             throws ServletException, IOException {
 
-        String title = request.getParameter("title");
-        String description = request.getParameter("description");
+        String title         = request.getParameter("title");
+        String description   = request.getParameter("description");
         String googleFormLink = request.getParameter("googleFormLink");
 
         Notice notice = new Notice();
-
         notice.setTitle(title);
         notice.setDescription(description);
         notice.setGoogleFormLink(googleFormLink);
 
         boolean status = NoticeDAO.addNotice(notice);
 
-        if(status){
-            response.getWriter().println("Notice Added Successfully");
+        if (status) {
+            request.setAttribute("success", "Notice published successfully.");
         } else {
-            response.getWriter().println("Failed to Add Notice");
+            request.setAttribute("error", "Failed to publish notice. Please try again.");
         }
+
+        request.getRequestDispatcher("/admin/addNotice.jsp")
+               .forward(request, response);
     }
 }
