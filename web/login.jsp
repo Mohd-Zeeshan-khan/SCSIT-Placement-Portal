@@ -45,7 +45,7 @@
                 <label><i class="fa-solid fa-lock"></i> Password</label>
                 <div class="auth-password-wrapper">
                     <input class="form-control-custom" type="password" name="password"
-                           id="loginPassword" placeholder="Enter your password" required>
+       id="loginPassword" placeholder="Enter your password" required autocomplete="current-password">
                     <button type="button" class="auth-toggle-password" onclick="togglePassword('loginPassword', this)">
                         <i class="fa-solid fa-eye"></i>
                     </button>

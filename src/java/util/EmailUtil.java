@@ -12,13 +12,11 @@ import jakarta.mail.internet.MimeMessage;
 
 public class EmailUtil {
 
-    private static final String FROM_EMAIL =
-            "YOUR_EMAIL";
-
-    private static final String APP_PASSWORD =
-            "YOUR_APPPASSWORD";
-
     public static boolean sendOTP(String toEmail, String otp) {
+
+        // Fetch credentials dynamically from config.properties
+        final String fromEmail = AppConfig.getProperty("email.from");
+        final String appPassword = AppConfig.getProperty("email.password");
 
         Properties props = new Properties();
 
@@ -27,8 +25,7 @@ public class EmailUtil {
         props.put("mail.smtp.host", "smtp.gmail.com");
         props.put("mail.smtp.port", "587");
         
-         System.out.println("Email = " + FROM_EMAIL);
-         System.out.println("Password Length = " + APP_PASSWORD.length());
+        
 
         Session session = Session.getInstance(
                 props,
@@ -36,10 +33,9 @@ public class EmailUtil {
                     @Override
                     protected PasswordAuthentication
                     getPasswordAuthentication() {
-
                         return new PasswordAuthentication(
-                                FROM_EMAIL,
-                                APP_PASSWORD
+                                fromEmail,
+                                appPassword
                         );
                     }
                 });
@@ -50,7 +46,7 @@ public class EmailUtil {
                     new MimeMessage(session);
 
             message.setFrom(
-                    new InternetAddress(FROM_EMAIL));
+                    new InternetAddress(fromEmail));
 
             message.setRecipients(
                     Message.RecipientType.TO,
@@ -59,7 +55,7 @@ public class EmailUtil {
             message.setSubject(
                     "SCSIT Placement Portal OTP");
 
-           String htmlMessage =
+            String htmlMessage =
     "<html>"
   + "<body style='font-family: Arial, sans-serif;'>"
   + "<div style='max-width:600px;margin:auto;"
@@ -96,7 +92,7 @@ public class EmailUtil {
   + "</body>"
   + "</html>";
 
-message.setContent(htmlMessage, "text/html");
+            message.setContent(htmlMessage, "text/html");
 
             Transport.send(message);
 

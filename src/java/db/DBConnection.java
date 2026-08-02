@@ -1,5 +1,6 @@
 package db;
 
+import util.AppConfig;
 import java.sql.Connection;
 import java.sql.DriverManager;
 
@@ -13,11 +14,12 @@ public class DBConnection {
 
             Class.forName("com.mysql.jdbc.Driver");
 
-            con = DriverManager.getConnection(
-                "jdbc:mysql://localhost:3306/placement_portal",
-                "\"YOUR_DB_USERNAME\"",
-                "\"YOUR_DB_PASSWORD\""
-            );
+            // Fetching credentials dynamically from config.properties
+            String url = AppConfig.getProperty("db.url");
+            String user = AppConfig.getProperty("db.username");
+            String password = AppConfig.getProperty("db.password");
+
+            con = DriverManager.getConnection(url, user, password);
 
             System.out.println("Database Connected");
 

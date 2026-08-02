@@ -1,16 +1,20 @@
 package model.api;
 
-import java.util.List;
-
 public class JobApiResponse {
 
-    private List<JobData> data;
+    private String status;
 
-    public List<JobData> getData() {
+    private DataWrapper data;
+
+    public String getStatus() {
+        return status;
+    }
+
+    public DataWrapper getData() {
         return data;
     }
 
-    public void setData(List<JobData> data) {
+    public void setData(DataWrapper data) {
         this.data = data;
     }
 }

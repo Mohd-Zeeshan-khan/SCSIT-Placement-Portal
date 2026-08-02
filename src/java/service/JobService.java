@@ -1,5 +1,6 @@
 package service;
 
+import util.AppConfig;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -16,13 +17,6 @@ import model.api.JobApiResponse;
 import model.api.JobData;
 
 public class JobService {
-    
-    // TODO: Move API_KEY to configuration before deployment
-    private static final String API_KEY =
-            "a95c33f79amsh8a88d231dd01485p11b038jsnc83033296a81";
-
-    private static final String API_HOST =
-            "jsearch.p.rapidapi.com";
 
     public String searchJobs(String keyword)
             throws IOException, InterruptedException {
@@ -32,16 +26,20 @@ public class JobService {
                 keyword,
                 StandardCharsets.UTF_8);
 
-     String url =
-    "https://jsearch.p.rapidapi.com/search?query="
-    + encodedKeyword
-    + "&num_pages=1";
+        String url =
+        "https://jsearch.p.rapidapi.com/search-v2?query="
+        + encodedKeyword
+        + "&num_pages=1";
+
+        // Fetching API credentials dynamically from config.properties
+        String apiKey = AppConfig.getProperty("rapidapi.key");
+        String apiHost = AppConfig.getProperty("rapidapi.host");
 
         HttpRequest request =
                 HttpRequest.newBuilder()
                         .uri(URI.create(url))
-                        .header("X-RapidAPI-Key", API_KEY)
-                        .header("X-RapidAPI-Host", API_HOST)
+                        .header("X-RapidAPI-Key", apiKey)
+                        .header("X-RapidAPI-Host", apiHost)
                         .GET()
                         .build();
 
@@ -53,6 +51,8 @@ public class JobService {
                         request,
                         HttpResponse.BodyHandlers.ofString()
                 );
+        
+        System.out.println("Status: " + response.statusCode());
         System.out.println(response.body());
         return response.body();
     }
@@ -60,71 +60,72 @@ public class JobService {
     public List<Job> getJobs(String keyword)
         throws IOException, InterruptedException {
 
-    String json = searchJobs(keyword);
+        String json = searchJobs(keyword);
 
-    Gson gson = new Gson();
+        Gson gson = new Gson();
 
-    JobApiResponse apiResponse =
-            gson.fromJson(
-                    json,
-                    JobApiResponse.class);
+        JobApiResponse apiResponse =
+                gson.fromJson(
+                        json,
+                        JobApiResponse.class);
 
-    List<Job> jobs = new ArrayList<>();
+        List<Job> jobs = new ArrayList<>();
 
-    if (apiResponse != null
-            && apiResponse.getData() != null) {
+        if (apiResponse != null
+            && apiResponse.getData() != null
+            && apiResponse.getData().getJobs() != null) {
 
-        for (JobData data : apiResponse.getData()) {
+            for (JobData data : apiResponse.getData().getJobs())  {
 
-            Job job = new Job();
+                Job job = new Job();
 
-            job.setCompany(
-                    data.getEmployer_name());
+                job.setCompany(
+                        data.getEmployer_name());
 
-            job.setTitle(
-                    data.getJob_title());
+                job.setTitle(
+                        data.getJob_title());
 
-            job.setLocation(
-                    data.getJob_location());
+                job.setLocation(
+                        data.getJob_location());
 
-            job.setDescription(
-                    data.getJob_description());
+                job.setDescription(
+                        data.getJob_description());
 
-            job.setEmploymentType(
-                    data.getJob_employment_type());
+                job.setEmploymentType(
+                        data.getJob_employment_type());
 
-            job.setApplyLink(
-                    data.getJob_apply_link());
+                job.setApplyLink(
+                        data.getJob_apply_link());
 
-            job.setPostedDate(
-                    data.getJob_posted_at());
+                job.setPostedDate(
+                        data.getJob_posted_at());
 
-            job.setLogo(
-                    data.getEmployer_logo());
+                job.setLogo(
+                        data.getEmployer_logo());
 
-            job.setEducation(
-                    data.getJob_required_education() != null
-                    ? data.getJob_required_education()
-                    : "N/A");
+                job.setEducation(
+                        data.getJob_required_education() != null
+                        ? data.getJob_required_education()
+                        : "N/A");
 
-            job.setJobLevel("N/A");
+                job.setJobLevel("N/A");
 
-            if (data.getJob_required_skills() != null) {
+                if (data.getJob_required_skills() != null) {
 
-                job.setSkills(
-                        String.join(
-                                ", ",
-                                data.getJob_required_skills()));
+                    job.setSkills(
+                            String.join(
+                                    ", ",
+                                    data.getJob_required_skills()));
 
-            } else {
+                } else {
 
-                job.setSkills("N/A");
+                    job.setSkills("N/A");
+                }
+
+                jobs.add(job);
             }
-
-            jobs.add(job);
         }
-    }
 
-    return jobs;
-}
+        return jobs;
+    }
 }

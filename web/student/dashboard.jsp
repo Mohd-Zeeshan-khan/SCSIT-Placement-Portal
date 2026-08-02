@@ -1,4 +1,3 @@
-
 <%@ page contentType="text/html" pageEncoding="UTF-8"%>
 <%@ page session="true"%>
 <%@ page import="java.util.List" %>
@@ -6,32 +5,23 @@
 <%@ page import="dao.NoticeDAO" %>
 
 <%
-String user=(String)session.getAttribute("user");
+    String user = (String) session.getAttribute("user");
 
-if(user==null){
-response.sendRedirect("../login.jsp");
-}
+    if (user == null) {
+        response.sendRedirect(request.getContextPath() + "/login.jsp");
+        return; // Stops the rest of the page from executing
+    }
 %>
 
 <!DOCTYPE html>
 <html>
 <head>
-
     <meta charset="UTF-8">
-
+    <title>Student Dashboard | SCSIT Placement Portal</title>
     
-    <link rel="stylesheet"
-          href="<%=request.getContextPath()%>/css/style.css">
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          rel="stylesheet">
-
-    <link rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-         
-          <title>Student Dashboard | SCSIT Placement Portal</title>
+    <link rel="stylesheet" href="<%=request.getContextPath()%>/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head> 
-
 <body>
 
 <jsp:include page="/includes/header.jsp" />
@@ -50,7 +40,7 @@ response.sendRedirect("../login.jsp");
     <p class="subtitle">SCSIT Placement Portal — Latest Placement Updates</p>
 </div>
     
-    <!-- ================= LATEST NOTICES ================= -->
+<!-- ================= LATEST NOTICES ================= -->
 <div class="mb-30">
     <div class="section-header-row">
         <h2>Latest Notices</h2>
@@ -91,15 +81,14 @@ response.sendRedirect("../login.jsp");
 </div>
 
 <!-- ================= QUICK ACTIONS ================= -->
-
 <div class="quick-grid">
     
-
     <div class="quick-card fade-up">
         <i class="fa-solid fa-file-lines"></i>
         <h4>Resume Analysis</h4>
         <p>Get an instant AI-powered review of your resume</p>
-        <a href="<%=request.getContextPath()%>/ResumeAnalysisServlet">Open</a>
+        <!-- ADDED ID TO THIS BUTTON -->
+        <a href="<%=request.getContextPath()%>/ResumeAnalysisServlet" id="dashboardResumeBtn">Open</a>
     </div>
 
     <div class="quick-card fade-up">
@@ -140,8 +129,6 @@ response.sendRedirect("../login.jsp");
 </div>
 
 <!-- ================= PLACEMENT STATISTICS ================= -->
-<!-- NOTE: placement statistics page/data isn't built yet,
-     these are placeholder numbers — swap once backend exists -->
 <div class="stats-section">
     <div class="section-title">
         <h2>Placement Statistics</h2>
@@ -172,9 +159,22 @@ response.sendRedirect("../login.jsp");
     </div>
 </div>
 
-
-
 <jsp:include page="/includes/footer.jsp" />
+
+<!-- ================= ADDED TRIGGER SCRIPT ================= -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var dashResumeLink = document.getElementById('dashboardResumeBtn');
+        if (dashResumeLink) {
+            dashResumeLink.addEventListener('click', function() {
+                var overlay = document.getElementById('pageLoadingOverlay');
+                if (overlay) {
+                    overlay.classList.add('active');
+                }
+            });
+        }
+    });
+</script>
 
 </body>
 </html>

@@ -72,7 +72,8 @@
                     </a>
                 </li>
                 <li>
-                    <a href="<%=request.getContextPath()%>/ResumeAnalysisServlet">
+                    <!-- ADDED ID HERE -->
+                    <a href="<%=request.getContextPath()%>/ResumeAnalysisServlet" id="resumeNavLink">
                         <i class="fa-solid fa-file-lines"></i> Resume Analysis
                     </a>
                 </li>
@@ -118,4 +119,27 @@
         </li>
     </ul>
 </nav>
+
+<!-- ================= GLOBAL PAGE LOADING OVERLAY ================= -->
+<div id="pageLoadingOverlay" class="job-loading-overlay">
+    <div class="job-loading-box">
+        <div class="job-spinner"></div>
+        <p>Analyzing resume... Please wait<span class="job-loading-dots"></span></p>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var resumeLink = document.getElementById('resumeNavLink');
+        if (resumeLink) {
+            resumeLink.addEventListener('click', function() {
+                var overlay = document.getElementById('pageLoadingOverlay');
+                if (overlay) {
+                    overlay.classList.add('active');
+                }
+            });
+        }
+    });
+</script>
+
 <div class="page-container">
